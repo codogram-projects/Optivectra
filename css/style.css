@@ -1,0 +1,125 @@
+:root {
+    /* Mirage / Blaze Orange / Deep Sea Green / Wild Sand palette */
+    --bg-color: #16232A;      /* Mirage */
+    --text-white: #E4EEF0;    /* Wild Sand */
+    --accent-orange: #FF5B04; /* Blaze Orange */
+    --orange: #FF5B04;
+    --teal-dark: #075056;     /* Deep Sea Green */
+    --teal-light: #075056;
+    --accent-teal: #075056;
+    --grey-text: rgba(228, 238, 240, 0.7);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-white);
+}
+
+.canvas {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    padding: 40px;
+}
+
+.logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* Typography */
+.brand-name {
+    font-family: 'Oswald', sans-serif;
+    font-size: 115px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 0.85;
+    transform: scaleY(1.1); /* Matches the extra-tall appearance */
+}
+
+/* Left Graphics */
+.left-icons {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 110px;
+    padding-top: 10px;
+}
+
+.icon-arrow { width: 100%; height: 18px; }
+.tri-chevron { width: 100%; height: 22px; }
+
+/* Right Graphics */
+.right-icons {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-left: 10px;
+}
+
+.cube-wrapper {
+    position: absolute;
+    top: -25px;
+    right: -10px;
+}
+
+.cube { width: 24px; height: 24px; }
+
+.double-chevron-big {
+    width: 65px;
+    height: 100px;
+}
+
+/* Footer Section (Bar + Tagline) */
+.footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-top: 5px;
+}
+
+.teal-bar {
+    height: 12px;
+    width: 440px; /* Aligns with the 'OPTI' portion */
+    background-color: var(--teal-light);
+    margin-left: 125px; /* Aligns with the start of the text */
+}
+
+.tagline {
+    font-size: 16.5px;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    opacity: 0.9;
+    padding-top: 2px;
+}
+
+/* Decoration */
+.sparkle {
+    position: absolute;
+    bottom: -20px;
+    right: 10px;
+    font-size: 24px;
+    color: rgba(255,255,255,0.4);
+}
+
+/* Small screen optimization */
+@media (max-width: 900px) {
+    .brand-name { font-size: 60px; }
+    .left-icons { width: 60px; }
+    .teal-bar { width: 200px; margin-left: 75px; }
+    .tagline { font-size: 10px; }
+}

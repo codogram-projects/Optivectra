@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Optivectra – Supply Chain OS for Modern Networks</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      /* Mirage / Blaze Orange / Deep Sea Green / Wild Sand palette */
+      --bg: #16232A;
+      --bg-alt: #16232A;
+      --card: #16232A;
+      --accent-cyan: #075056;
+      --accent-orange: #FF5B04;
+      --accent-teal: #075056;
+      --accent-purple: #FF5B04;
+      --text-main: #E4EEF0;
+      --text-muted: rgba(228, 238, 240, 0.72);
+      --border-subtle: rgba(22, 35, 42, 0.45);
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-soft: 0 18px 40px rgba(22, 35, 42, 0.9);
+      --shadow-strong: 0 26px 70px rgba(22, 35, 42, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* BACKGROUND + NOISE */
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 0% -20%, rgba(7, 80, 86, 0.30), transparent 55%),
+        radial-gradient(circle at 100% 120%, rgba(255, 91, 4, 0.35), transparent 55%),
+        linear-gradient(135deg, #16232A 0%, #16232A 40%, #16232A 100%);
+      background-size: 140% 140%;
+      animation: bgMove 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgMove {
+      0%   { background-position: 0% 0%, 100% 100%, 0% 0%; }
+      100% { background-position: 35% 20%, 80% 80%, 35% 20%; }
+    }
+
+    .noise {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      opacity: 0.11;
+      mix-blend-mode: soft-light;
+      background-image: radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.6) 1px, transparent 0);
+      background-size: 40px 40px;
+      z-index: 0;
+    }
+
+    main, header, footer, section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* LAYOUT HELPERS */
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding-inline: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding-inline: 16px;
+      }
+    }
+
+    section {
+      padding-block: 60px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .section-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .section-desc {
+      max-width: 460px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* NAV */
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(to bottom, rgba(9, 24, 31, 0.96), rgba(12, 29, 37, 0.94));
+      border-bottom: 1px solid rgba(7, 80, 86, 0.6);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 8px 22px rgba(15, 23, 42, 0.9));
+      transition: transform 0.2s ease-out;
+    }
+
+    .logo:hover {
+      transform: scale(1.03);
+    }
+
+    .nav-wordmark {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-title {
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nav-subtitle {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-orange));
+      transition: width 0.2s ease-out;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+    }
+
+    .btn-primary {
+      background: var(--accent-orange);
+      color: #16232A;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.04);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
+    }
+
+    .btn-primary:hover {
+      transform: translate3d(0, -1px, 0);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.9);
+    }
+
+    .btn-primary span.icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #16232A;
+      color: #E4EEF0;
+      font-size: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* HERO */
+
+    .hero {
+      padding-block: 64px 48px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.1fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.17em;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), transparent, rgba(251, 146, 60, 0.25));
+      opacity: 0;
+      animation: shimmer 3.2s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 60% { opacity: 0; transform: translateX(-30%); }
+      80% { opacity: 1; transform: translateX(0); }
+      100% { opacity: 0; transform: translateX(30%); }
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-teal);
+      box-shadow: 0 0 0 5px rgba(45, 212, 191, 0.35);
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 4.4vw, 44px);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      line-height: 1.08;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 22px;
+    }
+
+    .hero-copy {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 26px;
+    }
+
+    .link-quiet {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s ease-out;
+    }
+
+    .link-quiet span {
+      transition: transform 0.2s ease-out;
+    }
+
+    .link-quiet:hover {
+      color: var(--text-main);
+    }
+
+    .link-quiet:hover span {
+      transform: translateX(3px);
+    }
+
+    .metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .metric-card {
+      min-width: 140px;
+      padding: 11px 14px 10px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.9);
+      font-size: 11px;
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out, border-color 0.25s ease-out;
+    }
+
+    .metric-card:hover {
+      transform: translate3d(0, -3px, 0);
+      box-shadow: var(--shadow-strong);
+      border-color: rgba(148, 163, 184, 0.9);
+    }
+
+    .metric-label {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .metric-note {
+      font-size: 11px;
+      margin-top: 3px;
+      color: var(--accent-teal);
+    }
+
+    /* Hero visual: network command center */
+
+    .hero-right {
+      position: relative;
+      perspective: 1400px;
+    }
+
+    .command-card {
+      border-radius: var(--radius-xl);
+      padding: 20px 20px 16px;
+      background:
+        radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.35), transparent 55%),
+        radial-gradient(circle at 110% 100%, rgba(251, 146, 60, 0.25), transparent 45%),
+        linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      box-shadow:
+        0 30px 80px rgba(15, 23, 42, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      transform-origin: center center;
+      transform: rotateX(14deg) rotateY(-15deg);
+      animation: floatTilt 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatTilt {
+      0% { transform: translate3d(0, 0, 0) rotateX(14deg) rotateY(-15deg); }
+      50% { transform: translate3d(0, -10px, 0) rotateX(11deg) rotateY(-11deg); }
+      100% { transform: translate3d(0, -4px, 0) rotateX(13deg) rotateY(-17deg); }
+    }
+
+    .command-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .window-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    .window-dot.red { background: #FF5B04; }
+    .window-dot.amber { background: rgba(255, 91, 4, 0.7); }
+    .window-dot.green { background: #075056; }
+
+    .command-title {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .badge-live {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-teal);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+      animation: pulse 1.8s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.9); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0); }
+    }
+
+    .command-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .logo-panel {
+      border-radius: 18px;
+      background: rgba(10, 24, 31, 0.98);
+      border: 1px solid rgba(7, 80, 86, 0.7);
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-panel img {
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 26px rgba(15, 23, 42, 1));
+    }
+
+    .logo-tagline {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .flow-panel {
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 0 0, rgba(7, 80, 86, 0.3), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(255, 91, 4, 0.32), transparent 45%),
+        linear-gradient(155deg, #16232A, #16232A);
+      border: 1px solid rgba(7, 80, 86, 0.8);
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flow-pill {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent-cyan);
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .flow-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .flow-chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .flow-chip {
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: var(--text-muted);
+    }
+
+    .flow-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-orange);
+    }
+
+    .flow-chip.secondary .flow-chip-dot { background: var(--accent-cyan); }
+    .flow-chip.tertiary .flow-chip-dot { background: var(--accent-teal); }
+
+    .flow-path {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .node {
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px dashed rgba(148, 163, 184, 0.75);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .arrow {
+      font-size: 11px;
+      color: var(--accent-orange);
+    }
+
+    .flow-footer {
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flow-footer span.emph {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .spark {
+      font-size: 16px;
+      color: var(--accent-cyan);
+    }
+
+    /* GRID / STEPPERS */
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 16px 14px 16px;
+      background: rgba(10, 24, 31, 0.96);
+      border: 1px solid rgba(7, 80, 86, 0.7);
+      box-shadow: var(--shadow-soft);
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out, border-color 0.25s ease-out, background 0.25s ease-out;
+    }
+
+    .card:hover {
+      transform: translate3d(0, -4px, 0);
+      box-shadow: var(--shadow-strong);
+      border-color: rgba(255, 91, 4, 0.85);
+      background: radial-gradient(circle at 0 0, rgba(7, 80, 86, 0.2), rgba(10, 24, 31, 0.98));
+    }
+
+    .card-title {
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .card-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      margin-bottom: 6px;
+      color: var(--accent-orange);
+    }
+
+    .badge-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 3px 8px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      counter-reset: step;
+    }
+
+    .step-card {
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 16px;
+      background: rgba(10, 24, 31, 0.96);
+      border: 1px dashed rgba(7, 80, 86, 0.9);
+      position: relative;
+      overflow: hidden;
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out, border-color 0.25s ease-out;
+    }
+
+    .step-card:hover {
+      transform: translate3d(0, -4px, 0);
+      box-shadow: var(--shadow-strong);
+      border-color: rgba(148, 163, 184, 0.9);
+    }
+
+    .step-card::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 18px;
+      color: rgba(75, 85, 99, 0.9);
+    }
+
+    .step-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .step-list {
+      list-style: none;
+    }
+
+    .step-list li {
+      margin-bottom: 4px;
+    }
+
+    /* INDUSTRIES */
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .industry-pill {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      color: var(--text-muted);
+    }
+
+    /* PRICING */
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .price {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .price-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .list {
+      font-size: 12px;
+      color: var(--text-muted);
+      list-style: none;
+      margin-bottom: 10px;
+    }
+
+    .list li {
+      margin-bottom: 4px;
+    }
+
+    /* CONTACT / FOOTER */
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .field label {
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      border-radius: 10px;
+      border: 1px solid rgba(7, 80, 86, 0.9);
+      background: rgba(10, 24, 31, 0.95);
+      color: var(--text-main);
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: rgba(228, 238, 240, 0.55);
+    }
+
+    .footer {
+      border-top: 1px solid rgba(7, 80, 86, 0.6);
+      background: rgba(12, 29, 37, 0.98);
+      padding: 14px 20px 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-main);
+    }
+
+    /* SCROLL REVEAL ANIMATIONS */
+
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+      transition:
+        opacity 0.65s ease-out,
+        transform 0.65s cubic-bezier(0.21, 0.91, 0.46, 0.99);
+      will-change: opacity, transform;
+    }
+
+    .reveal-left {
+      transform: translate3d(-24px, 0, 0);
+    }
+
+    .reveal-right {
+      transform: translate3d(24px, 0, 0);
+    }
+
+    .reveal-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-right {
+        order: -1;
+        margin-bottom: 10px;
+      }
+    }
+
+    @media (max-width: 840px) {
+      .grid-3,
+      .pricing-grid,
+      .stepper {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .grid-2,
+      .contact-grid,
+      .field-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="noise"></div>
+
+    <!-- NAV -->
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="nav-left">
+          <img
+            class="logo"
+            src="assets/c__Users_ankus_AppData_Roaming_Cursor_User_workspaceStorage_ebe4693eeae782f61b1a20fa0600e488_images_WhatsApp_Image_2026-02-09_at_13.18.26-dce1f4c5-32be-451d-90d0-0759cffb7202.png"
+            alt="Optivectra logo"
+          />
+          <div class="nav-wordmark">
+            <div class="nav-title">Optivectra</div>
+            <div class="nav-subtitle">Supply Chain Intelligence In Action</div>
+          </div>
+        </div>
+
+        <nav class="nav-links">
+          <a href="Index.html">Home</a>
+          <a href="problem.html">Problem</a>
+          <a href="platform.html">Platform</a>
+          <a href="modules.html">Modules</a>
+          <a href="industries.html">Industries</a>
+          <a href="how-it-works.html">How it works</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="about.html">About</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+
+        <div class="nav-cta">
+          <div class="pill">Early access</div>
+          <a href="contact.html" class="btn btn-primary">
+            <span>Book live demo</span>
+            <span class="icon">↗</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <section class="hero shell" id="top">
+        <div class="hero-grid">
+          <div class="reveal reveal-left">
+            <div class="hero-eyebrow">
+              <span class="dot-live"></span>
+              REAL‑TIME SUPPLY CHAIN OS
+            </div>
+
+            <h1 class="hero-title">OPTIVECTRA</h1>
+            <p class="hero-subtitle">SUPPLY CHAIN INTELLIGENCE IN ACTION</p>
+
+            <p class="hero-copy">
+              Optivectra connects every node in your network and turns messy signals into live, executable insight—so
+              operations leaders spot disruptions before they hit and orchestrate responses in minutes, not days.
+            </p>
+
+            <div class="hero-actions">
+              <a href="contact.html" class="btn btn-primary">
+                <span>Schedule strategy session</span>
+                <span class="icon">▶</span>
+              </a>
+              <a href="platform.html" class="link-quiet">
+                Watch 3‑minute product tour
+                <span>→</span>
+              </a>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-card">
+                <div class="metric-label">Inventory turns</div>
+                <div class="metric-value">+19%</div>
+                <div class="metric-note">vs. baseline</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Expedite costs</div>
+                <div class="metric-value">‑27%</div>
+                <div class="metric-note">AI‑driven risk routing</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Time to signal</div>
+                <div class="metric-value">&lt; 5 min</div>
+                <div class="metric-note">from event to action</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-right reveal reveal-right" aria-hidden="true">
+            <div class="command-card">
+              <div class="command-header">
+                <div class="window-dots">
+                  <span class="window-dot red"></span>
+                  <span class="window-dot amber"></span>
+                  <span class="window-dot green"></span>
+                </div>
+                <div class="command-title">Network Command Center</div>
+                <div class="badge-live">
+                  <span class="pulse-dot"></span>
+                  Live network
+                </div>
+              </div>
+
+              <div class="command-body">
+                <div class="logo-panel">
+                  <img
+                    src="assets/c__Users_ankus_AppData_Roaming_Cursor_User_workspaceStorage_ebe4693eeae782f61b1a20fa0600e488_images_WhatsApp_Image_2026-02-09_at_13.18.26-dce1f4c5-32be-451d-90d0-0759cffb7202.png"
+                    alt="Optivectra wordmark"
+                  />
+                  <div class="logo-tagline">SUPPLY CHAIN INTELLIGENCE IN ACTION</div>
+                </div>
+
+                <div class="flow-panel">
+                  <div class="flow-pill">Signal → Sense → Orchestrate</div>
+
+                  <div class="flow-row">
+                    <div class="flow-label">Signals</div>
+                    <div class="flow-chips">
+                      <div class="flow-chip">
+                        <span class="flow-chip-dot"></span>
+                        PO delays
+                      </div>
+                      <div class="flow-chip secondary">
+                        <span class="flow-chip-dot"></span>
+                        Port congestion
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flow-row">
+                    <div class="flow-label">Intelligence</div>
+                    <div class="flow-chips">
+                      <div class="flow-chip tertiary">
+                        <span class="flow-chip-dot"></span>
+                        ETA risk score
+                      </div>
+                      <div class="flow-chip secondary">
+                        <span class="flow-chip-dot"></span>
+                        Inventory at risk
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flow-path">
+                    <span class="node">Suppliers</span>
+                    <span class="arrow">➝</span>
+                    <span class="node">Nodes</span>
+                    <span class="arrow">➝</span>
+                    <span class="node">Customers</span>
+                  </div>
+
+                  <div class="flow-footer">
+                    <span>
+                      AI playbooks:
+                      <span class="emph">Auto‑reallocation · Carrier swap · Expedite hold</span>
+                    </span>
+                    <span class="spark">✦</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROBLEM -->
+      <section class="shell reveal" id="problem">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">The problem</div>
+            <h2 class="section-title">Supply chains are drowning in noise</h2>
+          </div>
+          <p class="section-desc">
+            Multi‑system architectures, partner portals, and email threads make it impossible to see what is truly
+            at risk. Fire‑drill culture burns out teams and quietly leaks margin on every disruption.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-tag">Fragmented visibility</div>
+            <h3 class="card-title">Every team has a different “truth”</h3>
+            <p>
+              ERPs, TMS, WMS, supplier portals, and spreadsheets all tell slightly different stories. Leaders see
+              stale snapshots instead of a living network model.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Reactive firefighting</div>
+            <h3 class="card-title">You hear about problems from customers first</h3>
+            <p>
+              When the only early‑warning system is an angry email or a late shipment, action is already too late
+              and too expensive.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Manual orchestration</div>
+            <h3 class="card-title">Decisions live in people, not systems</h3>
+            <p>
+              Heroic planners spend nights in Excel modelling impacts, while frontline teams swivel‑chair between
+              portals, chats, and calls to coordinate a response.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- PLATFORM -->
+      <section class="shell reveal" id="platform">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">The platform</div>
+            <h2 class="section-title">One operating layer for your network</h2>
+          </div>
+          <p class="section-desc">
+            Optivectra sits on top of your existing stack, unifies data into a live network graph, scores risk
+            continuously, and orchestrates cross‑functional playbooks in one shared workspace.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-tag">Network data layer</div>
+            <h3 class="card-title">Connect & normalize everything</h3>
+            <p>
+              APIs, flat files, and event streams roll into a single, versioned network model across orders,
+              shipments, inventory, suppliers, carriers, and customers.
+            </p>
+            <div class="badge-row">
+              <span class="badge">ERP · TMS · WMS</span>
+              <span class="badge">Partner feeds</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Intelligence engine</div>
+            <h3 class="card-title">Continuous risk scoring</h3>
+            <p>
+              Machine‑learning and rules engines compute ETA risk, inventory‑at‑risk, and revenue impact on every
+              node and lane—updated with each new signal.
+            </p>
+            <div class="badge-row">
+              <span class="badge">ETA risk</span>
+              <span class="badge">Inventory at risk</span>
+              <span class="badge">Revenue impact</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Orchestration</div>
+            <h3 class="card-title">AI‑assisted playbooks</h3>
+            <p>
+              Pre‑built and custom playbooks recommend actions, simulate cost‑service trade‑offs, capture approvals,
+              and push the final decision back into systems of record.
+            </p>
+            <div class="badge-row">
+              <span class="badge">Playbook studio</span>
+              <span class="badge">Collaboration</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- MODULES -->
+      <section class="shell reveal" id="modules">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Product modules</div>
+            <h2 class="section-title">Start where the pain is worst</h2>
+          </div>
+          <p class="section-desc">
+            Launch lightweight, high‑ROI modules first, then grow into a full network OS as you prove value and
+            expand internally.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-tag">Control tower</div>
+            <h3 class="card-title">Network control tower</h3>
+            <p>
+              End‑to‑end view of shipments, orders, and inventory with risk overlays and configurable alerts for
+              operations and customer‑facing teams.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Inventory</div>
+            <h3 class="card-title">Inventory at risk</h3>
+            <p>
+              Identify SKUs, nodes, and customers at risk of stockouts or excess. Run “what if” scenarios across
+              reallocation and expedited replenishment.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Logistics</div>
+            <h3 class="card-title">Transportation resilience</h3>
+            <p>
+              Monitor lane‑level reliability, carrier performance, and emerging disruptions; trigger carrier swaps
+              and mode changes with full cost‑to‑serve visibility.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section class="shell reveal" id="how">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">How it works</div>
+            <h2 class="section-title">Signal. Sense. Orchestrate.</h2>
+          </div>
+          <p class="section-desc">
+            Under the hood, Optivectra behaves like a nervous system for your supply chain—absorbing stimuli, making
+            sense of it, and coordinating a precise response.
+          </p>
+        </div>
+
+        <div class="stepper">
+          <article class="step-card">
+            <div class="step-label">1 · Signal</div>
+            <h3 class="step-title">Ingest every critical event</h3>
+            <ul class="step-list">
+              <li>Connect ERPs, TMS, WMS, and partner APIs in weeks, not months.</li>
+              <li>Normalize orders, shipments, and inventory into a standard network model.</li>
+              <li>Stream events as they happen, not in overnight batches.</li>
+            </ul>
+          </article>
+
+          <article class="step-card">
+            <div class="step-label">2 · Sense</div>
+            <h3 class="step-title">Score risk across the network</h3>
+            <ul class="step-list">
+              <li>Compute ETA risk and inventory‑at‑risk for each lane, node, and customer.</li>
+              <li>Simulate downstream impact on revenue and service levels.</li>
+              <li>Filter noise so teams see only material events.</li>
+            </ul>
+          </article>
+
+          <article class="step-card">
+            <div class="step-label">3 · Orchestrate</div>
+            <h3 class="step-title">Trigger the right playbook</h3>
+            <ul class="step-list">
+              <li>Recommend re‑routes, carrier swaps, or reallocation options instantly.</li>
+              <li>Collaborate across ops, finance, and sales in one shared workspace.</li>
+              <li>Push approved actions back into core systems with a single confirmation.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- INDUSTRIES -->
+      <section class="shell reveal" id="industries">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Who we serve</div>
+            <h2 class="section-title">Built for complex, global networks</h2>
+          </div>
+          <p class="section-desc">
+            Any supply chain that spans multiple regions, partners, and systems can run on Optivectra. We focus on
+            environments where every disruption matters.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-tag">Core segments</div>
+            <h3 class="card-title">High‑stakes supply chains</h3>
+            <div class="pill-row">
+              <span class="industry-pill">Manufacturing</span>
+              <span class="industry-pill">Industrial & MRO</span>
+              <span class="industry-pill">Consumer & retail</span>
+              <span class="industry-pill">Pharma & life sciences</span>
+              <span class="industry-pill">High‑tech & electronics</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-tag">Typical users</div>
+            <h3 class="card-title">From planners to executives</h3>
+            <div class="pill-row">
+              <span class="industry-pill">Supply‑chain leadership</span>
+              <span class="industry-pill">Network planning</span>
+              <span class="industry-pill">Logistics & transport</span>
+              <span class="industry-pill">Customer operations</span>
+              <span class="industry-pill">Finance & S&OP</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section class="shell reveal" id="pricing">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Pricing</div>
+            <h2 class="section-title">Start small, scale with impact</h2>
+          </div>
+          <p class="section-desc">
+            Transparent, outcome‑aligned pricing that starts with one region or business unit and grows as you
+            standardize on Optivectra across the network.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="card">
+            <div class="card-tag">Launch</div>
+            <h3 class="card-title">Pilot control tower</h3>
+            <div class="price">Custom</div>
+            <div class="price-note">For 1–2 regions or business units</div>
+            <ul class="list">
+              <li>Core integrations (ERP + TMS or WMS).</li>
+              <li>Network control‑tower module.</li>
+              <li>Dedicated onboarding & success.</li>
+            </ul>
+            <a href="contact.html" class="btn btn-primary">
+              <span>Discuss pilot</span>
+              <span class="icon">→</span>
+            </a>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Scale</div>
+            <h3 class="card-title">Network OS</h3>
+            <div class="price">Custom</div>
+            <div class="price-note">For multi‑region, multi‑modal networks</div>
+            <ul class="list">
+              <li>Unlimited modules and playbooks.</li>
+              <li>Premium support & success.</li>
+              <li>Annual value‑realization reviews.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Enterprise</div>
+            <h3 class="card-title">Strategic partnership</h3>
+            <div class="price">Custom</div>
+            <div class="price-note">For global enterprises & OEMs</div>
+            <ul class="list">
+              <li>Co‑innovation roadmap.</li>
+              <li>Advanced security & compliance.</li>
+              <li>Executive sponsor & governance.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="shell reveal" id="about">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">About</div>
+            <h2 class="section-title">Operators, engineers, and data people</h2>
+          </div>
+          <p class="section-desc">
+            Optivectra is built by people who have sat inside control towers, operated global networks, and shipped
+            large‑scale data platforms. We know the difference between pretty dashboards and decisions that stick.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-tag">Our belief</div>
+            <h3 class="card-title">Every disruption deserves a playbook</h3>
+            <p>
+              Disruptions are inevitable; chaos is optional. We exist to give supply‑chain teams the same level of
+              observability and automation that modern software systems enjoy.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Our approach</div>
+            <h3 class="card-title">Prove value in 90 days</h3>
+            <p>
+              We start with a narrow problem and a clear value hypothesis, implement fast, and expand only once we
+              have measurable impact on your KPIs.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="shell reveal" id="contact">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Get in touch</div>
+            <h2 class="section-title">See your network in one pane</h2>
+          </div>
+          <p class="section-desc">
+            Share a bit about your network and current challenges. We’ll come back with a tailored walkthrough and a
+            concrete 90‑day value plan.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="card">
+            <h3 class="card-title">Tell us about your supply chain</h3>
+
+            <form onsubmit="event.preventDefault(); alert('Form submission demo – wire this up to your backend.');">
+              <div class="field-row">
+                <div class="field">
+                  <label for="name">Name</label>
+                  <input id="name" name="name" type="text" placeholder="Alex Patel" />
+                </div>
+                <div class="field">
+                  <label for="email">Work email</label>
+                  <input id="email" name="email" type="email" placeholder="alex@company.com" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="company">Company</label>
+                  <input id="company" name="company" type="text" placeholder="Acme Manufacturing" />
+                </div>
+                <div class="field">
+                  <label for="role">Role</label>
+                  <input id="role" name="role" type="text" placeholder="VP Supply Chain" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="scope">Network scope</label>
+                <select id="scope" name="scope">
+                  <option value="">Select an option</option>
+                  <option>Single region</option>
+                  <option>Multi‑region</option>
+                  <option>Global</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="pain">What are you trying to solve?</label>
+                <textarea
+                  id="pain"
+                  name="pain"
+                  placeholder="Tell us about your lanes, nodes, systems, and current pain points..."
+                ></textarea>
+              </div>
+
+              <button class="btn btn-primary" type="submit" style="margin-top: 10px;">
+                <span>Submit & book time</span>
+                <span class="icon">↗</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-tag">Working with us</div>
+            <h3 class="card-title">What to expect next</h3>
+            <ul class="list">
+              <li>Discovery call focused on your current stack and KPIs.</li>
+              <li>Network map & value‑hypothesis summary within one week.</li>
+              <li>Pilot proposal with 90‑day impact targets.</li>
+            </ul>
+
+            <div class="badge-row">
+              <span class="badge">Remote‑first team</span>
+              <span class="badge">Global coverage</span>
+              <span class="badge">Enterprise‑ready</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>© <span id="year"></span> Optivectra. All rights reserved.</span>
+        <div class="footer-links">
+          <a href="Index.html">Home</a>
+          <a href="platform.html">Platform</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="contact.html">Contact</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Footer year
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Scroll reveal
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.18 }
+    );
+
+    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+  </script>
+</body>
+</html>
